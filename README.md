@@ -91,4 +91,12 @@ This is a single-user localhost app. Keep it bound to loopback. Uploaded text an
 
 ## Run the test suite
 
-Double-click RunTests.command on macOS or run `./RunTests.command` for seven offline checks. Initial setup uses uv and Python 3.12. Run `./RunTests.command --live` for all nine checks with Ollama running and both models installed. The live tests use a temporary PDF and isolated index. A nonzero exit code indicates failure. With an activated Python environment on other platforms use `python -m unittest -v test_tutor live_checks`.
+Double-click RunTests.command on macOS or run `./RunTests.command` for 20 offline checks. Initial setup uses uv and Python 3.12. Run `./RunTests.command --live` for all 22 checks with Ollama running and both models installed. The live tests use a temporary PDF and isolated index. A nonzero exit code indicates failure. With an activated Python environment on other platforms use `python -m unittest -v test_tutor test_retrieval live_checks`.
+
+### What the tests establish
+
+- `test_tutor.py` covers PDF validation, OCR, indexing, quote checks and raster/vector figure extraction.
+- `test_retrieval.py` uses generated PDFs and controlled model responses. It checks overlap and page boundaries, normalized embedding batches, top-four ranking, duplicate removal, follow-up isolation, citations, competing diagrams, refusals, request limits and model outages.
+- `live_checks.py` exercises the local embedding and chat models on a generated workshop PDF. It checks a grounded answer, the source text, a downloadable diagram and an unrelated question.
+
+All tests use temporary indexes. They run against the in-process API. They do not measure accuracy on a representative textbook collection or automate browser interactions. Offline checks use real PDF parsing and English OCR but simulate model responses. Use Python 3.12 as described above.
