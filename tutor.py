@@ -289,6 +289,13 @@ def answer(topic, question, previous_quote=""):
     except (ValueError, KeyError, AttributeError, TypeError):
         return MISS
     quote, sources = verify_quote(quote, selected)
+    # Give short factual answers a complete, verbatim citation.
+    if sources and 3 <= len(quote) < 10 and quote.lower() in explanation.lower():
+        text = sources[0]["text"]
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            if re.search(r"(?<!\w)" + re.escape(quote) + r"(?!\w)", sentence, re.I):
+                quote = sentence
+                break
     if (
         not sources
         or not explanation
