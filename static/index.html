@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ripple · AI Tutor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css?v=7">
+<body class="empty">
+<div id="drop" hidden>Drop one PDF here<small>PDF · 20 MB maximum</small></div>
+<nav aria-label="Tools">
+<i data-i="logo"></i>
+<button id="home" title="Tutor chat" aria-label="Tutor chat" data-i="chat"></button>
+<button id="menu" title="Chapters" aria-label="Chapters" data-i="book"></button>
+<button id="gallery" title="Diagram library" aria-label="Diagram library" data-i="image"></button>
+<hr>
+<button id="theme" title="Dark mode" aria-label="Dark mode" aria-pressed="false" data-i="moon"></button>
+<button id="help" title="Help" aria-label="Help" data-i="help"></button>
+</nav>
+<header><h1>AI Tutor</h1><span class="badge">Local AI · Llama 3.2</span></header>
+<div class="tools">
+<div class="segments" role="group" aria-label="Workspace view">
+<button aria-pressed="true" data-view="Chat">Chat</button><button data-view="Sources" aria-pressed="false">Sources</button><button data-view="Diagrams" aria-pressed="false">Diagrams</button>
+</div>
+<div class="actions"><button id="reset" data-i="plus">New chat</button><button id="browse" data-i="upload">Upload PDF</button></div>
+</div>
+<div class="grid">
+<aside>
+<section class="doc">
+<div class="line"><span data-i="file">Active chapter</span><small id="state" role="status">Waiting</small></div>
+<h2 id="current">No document</h2>
+<div id="stats"></div>
+<svg id="wave" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+<button id="details" data-i="down">Document details</button>
+</section>
+<section id="library"><h3>Chapters <small id="count">0</small></h3>
+<div id="list"></div>
+<button id="upload"><i data-i="upload"></i><b>Drop a PDF or browse</b><small>Up to 20 MB · 100 pages</small></button>
+</section>
+</aside>
+<main>
+<div class="line bar"><h3 id="viewTitle" data-i="chat">Conversation</h3><button id="expand" title="Focus mode" aria-label="Focus mode" aria-pressed="false" data-i="expand"></button></div>
+<div id="status" role="status"></div>
+<section id="scroll" tabindex="0" aria-label="Conversation">
+<article id="welcome">
+<i data-i="logo"></i>
+<h2>Upload a PDF to get started</h2>
+<p id="intro">Drop a PDF anywhere or choose a file from your device.</p>
+<button id="start" data-i="upload">Choose PDF</button><small id="limits">Up to 20 MB · 100 pages</small><div id="ideas"></div>
+</article>
+<div id="messages" role="log"></div>
+</section>
+<section id="other" hidden tabindex="0"></section>
+<div id="bottom"><form>
+<button type="button" id="attach" aria-label="Attach PDF" title="Attach PDF" data-i="clip"></button>
+<textarea rows="1" maxlength="800" aria-label="Ask a question" placeholder="Ask about your chapter…"></textarea>
+<button type="submit" aria-label="Send question" data-i="up"></button>
+</form><small>Check answers against the cited passage.</small></div>
+</main>
+</div>
+<input hidden type="file" id="file" accept=".pdf,application/pdf">
+<dialog aria-labelledby="heading"><div class="line"><h3 id="heading"></h3><button aria-label="Close" data-i="close"></button></div><div id="content"></div></dialog>
+<script src="/app.js?v=7"></script>
+</body></html>
