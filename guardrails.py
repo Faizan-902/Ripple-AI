@@ -64,6 +64,22 @@ def missing_subject(question, passages):
     return len(subjects) >= 2 and len(subjects & found) * 3 < len(subjects)
 
 
+def missing_alternative(question, passages):
+    # Compare paired subjects, not possible answers ("is it hot or cold?").
+    pairs = re.findall(
+        r"\b(?:of|in|for|from|on) (?:an? |the )?(\w+) or (?:an? |the )?(\w+)\b",
+        normalized(question),
+    )
+    if not pairs:
+        return False
+    available = concepts(" ".join(passages))
+    for left, right in pairs:
+        first, second = concepts(left), concepts(right)
+        if first and second and (not first & available or not second & available):
+            return True
+    return False
+
+
 def leaked(text, system):
     words = normalized(system).split()
     output = normalized(text)

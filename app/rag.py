@@ -133,12 +133,12 @@ def answer(topic, question, previous_quote="", *, debug=None):
         else ""
     )
     search = (prior[:320] + " " + question) if prior else question
-    if (
-        not overview
-        and not prior
-        and guard.missing_subject(question, [chunks[i]["text"] for i in relevant])
-    ):
-        return OUTSIDE
+    if not overview and not prior:
+        passages = [chunks[i]["text"] for i in relevant]
+        if guard.missing_subject(question, passages):
+            return OUTSIDE
+        if guard.missing_alternative(question, passages):
+            return MISS
     v = query_vector(search)
     matrix = np.load(folder / "vectors.npy")
     if matrix.shape[1] != len(v):
@@ -166,6 +166,18 @@ def answer(topic, question, previous_quote="", *, debug=None):
     ):
         return OUTSIDE
     ranks = scores + 0.045 * overlap
+    # Prefer a stated mechanism over an exercise that repeats the question.
+    mechanism = re.match(r"how (is|are) (.+?) (\w+ed)\b", question, re.I)
+    if mechanism:
+        verb, subject, action = mechanism.groups()
+        statement = re.compile(
+            rf"\b{re.escape(subject)} {verb} {action} "
+            r"(?:by|through|when|as|due to) [^.!?]+[.!]",
+            re.I,
+        )
+        for i in relevant:
+            if statement.search(chunks[i]["text"]):
+                ranks[i] += C.DEFINITION_BONUS
     definition = re.fullmatch(
         r"(?:what (?:is|are)|define) (?:an? |the )?([\w -]+)\??", question, re.I
     )
@@ -213,11 +225,17 @@ def answer(topic, question, previous_quote="", *, debug=None):
     if debug is not None:
         debug["retrieved_pages"] = [c["page"] for c in selected]
     context = "\n\n".join(c["text"] for c in selected)
+    instruction = SYSTEM + (" " + DEFINE if definition else "")
+    if mechanism:
+        instruction += (
+            " Quote the general mechanism and apply it to the example in the question."
+            " An exercise prompt is not evidence."
+        )
     result = llm.chat(
         model=CHAT,
         call=ollama,
         messages=[
-            dict(role="system", content=SYSTEM + (" " + DEFINE if definition else "")),
+            dict(role="system", content=instruction),
             dict(
                 role="user", content=TEMPLATE.format(context=context, question=question)
             ),

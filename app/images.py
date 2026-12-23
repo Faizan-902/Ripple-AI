@@ -144,7 +144,14 @@ def choose(folder, question, vector, answer, page):
         keys = set(item["keywords"])
         hits = len(q & keys)
         same = item["page"] == page
-        if not hits and not (same and a & keys and score > 0.56) and score < 0.78:
+        # A shared topic word alone can connect many unrelated diagrams.
+        # Accept a focused label or require another detail from the Q&A.
+        descriptive = keys - {"fig", "ha", "was", "has", "its", "can"}
+        shared = descriptive & (q | a)
+        focused = len(descriptive) <= 2 and q <= descriptive and bool(q)
+        if not focused and len(shared) < 2:
+            continue
+        if not q & descriptive:
             continue
         rank = (
             float(score)

@@ -51,6 +51,33 @@ class LiveTutorTests(unittest.TestCase):
         self.assertTrue(url.startswith(f"/images/{self.topic}/"))
         self.assertTrue(self.client.get(url).content.startswith(b"\x89PNG"))
 
+    def test_instrument_answer_depends_on_uploaded_evidence(self):
+        question = "Which part of a sitar or drum vibrates?"
+        for text, supported in [
+            ("Consider how a drum vibrates. Discuss the parts of musical instruments.", False),
+            ("In a sitar the strings vibrate, while in a drum the stretched membrane "
+             "vibrates. These vibrations produce sound.", True),
+        ]:
+            with self.subTest(supported=supported), pymupdf.open() as doc:
+                page = doc.new_page()
+                page.insert_textbox((32, 32, 560, 790), text, fontsize=10)
+                upload = self.client.post("/upload", files={"file": ("music.pdf", doc.tobytes())})
+                self.assertEqual(upload.status_code, 200)
+                response = self.client.post(
+                    "/chat", json={"topicId": upload.json()["topicId"], "question": question}
+                )
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertEqual(result["grounded"], supported)
+                self.assertIsNone(result["image"])
+                if supported:
+                    self.assertIn("string", result["answer"].lower())
+                    self.assertIn("membrane", result["answer"].lower())
+                    self.assertTrue(result["quote"])
+                    self.assertIn(result["quote"], text)
+                else:
+                    self.assertFalse(result["sources"])
+
     def test_unrelated_question(self):
         result = self.ask("What is photosynthesis?")
         self.assertFalse(result["grounded"])
