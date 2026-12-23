@@ -151,6 +151,92 @@ def joint_evidence(pairs, answer_text, passages):
     return best
 
 
+def lexical_overlap(question, chunks):
+    terms = set(re.findall("[a-z]{4,}", question.lower())) - {
+        "what",
+        "where",
+        "when",
+        "explain",
+        "does",
+        "with",
+        "this",
+        "that",
+        "have",
+        "from",
+        "about",
+        "which",
+        "give",
+        "tell",
+    }
+    overlap = np.array(
+        [
+            len(terms.intersection(re.findall("[a-z]+", c["text"].lower())))
+            for c in chunks
+        ]
+    )
+    return overlap
+
+
+def support_score(scores, overlap):
+    """Bound the lexical bonus so repeated keywords cannot swamp cosine similarity."""
+    return scores + 0.045 * np.minimum(overlap, 2)
+
+
+def comparison_evidence(question, passages):
+    """Use a source comparison only when one statement covers both sides."""
+    match = re.search(
+        r"\b(?:difference between|compare|contrast) (.+?) (?:and|with|versus) (.+)",
+        question,
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+
+    def roots(text):
+        return {
+            re.sub(r"(?<=.{4})(?:er|est)$", "", word) for word in guard.concepts(text)
+        }
+
+    left, right = map(roots, match.groups())
+    if not left - right or not right - left:
+        return None
+    for passage in passages:
+        for sentence in re.split(r"(?<=[.!?])\s+", passage["text"]):
+            sentence = re.sub(
+                r"^(?:Fig(?:ure)?\.?\s*)?[\d.]+:\s*", "", sentence, flags=re.IGNORECASE
+            )
+            if not sentence.endswith(".") or not 12 <= len(sentence) <= 320:
+                continue
+            sides = re.split(
+                r"\b(?:and|while|whereas|but)\b",
+                sentence,
+                maxsplit=1,
+                flags=re.IGNORECASE,
+            )
+            if len(sides) != 2 or not re.search(
+                r"\b(?:is|are|has|have|can)\b", sentence, re.IGNORECASE
+            ):
+                continue
+            first, second = map(roots, sides)
+            if (left <= first and right <= second) or (
+                right <= first and left <= second
+            ):
+                return sentence, passage
+    return None
+
+
+def same_sentence_match(question, passages):
+    """Rescue precise multi-term queries when a passage vector dilutes a short fact."""
+    subjects = guard.concepts(question)
+    if len(subjects) < 2:
+        return False
+    return any(
+        not sentence.endswith("?") and subjects <= guard.concepts(sentence)
+        for passage in passages
+        for sentence in re.split(r"(?<=[.!?])\s+", passage)
+    )
+
+
 def answer(topic, question, previous_quote="", *, debug=None):
     folder = folder_for(topic)
     if re.search(r"[\u0900-\u097f\u0c80-\u0cff]", question):
@@ -211,34 +297,16 @@ def answer(topic, question, previous_quote="", *, debug=None):
     scores = matrix @ v
     if debug is not None:
         debug["top_score"] = float(scores[relevant].max())
-    terms = set(re.findall("[a-z]{4,}", question.lower())) - {
-        "what",
-        "where",
-        "when",
-        "explain",
-        "does",
-        "with",
-        "this",
-        "that",
-        "have",
-        "from",
-        "about",
-        "which",
-        "give",
-        "tell",
-    }
-    overlap = np.array(
-        [
-            len(terms.intersection(re.findall("[a-z]+", c["text"].lower())))
-            for c in chunks
-        ]
-    )
+    overlap = lexical_overlap(question, chunks)
+    support = float(support_score(scores[relevant], overlap[relevant]).max())
+    if debug is not None:
+        debug["support_score"] = support
     if (
         not prior
         and not page_match
         and not overview
-        and scores[relevant].max() < C.MIN_SIM
-        and not overlap[relevant].any()
+        and support < C.MIN_SIM
+        and not same_sentence_match(question, passages)
     ):
         return OUTSIDE
     ranks = scores + 0.045 * overlap
@@ -407,7 +475,14 @@ def answer(topic, question, previous_quote="", *, debug=None):
                     explanation = quote = match[1]
                     sources = [passage]
                     break
-    if not overview and not pairs:
+    comparison = (
+        comparison_evidence(question, selected) if not prior and not overview else None
+    )
+    if comparison:
+        quote, passage = comparison
+        sources = [passage]
+        explanation = quote
+    if not overview and not pairs and not comparison:
         quote = aligned_quote(quote, explanation, sources[0]["text"])
     return {
         "grounded": True,

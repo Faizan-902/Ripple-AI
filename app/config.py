@@ -11,7 +11,7 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "160"))
 OVERLAP = int(os.getenv("CHUNK_OVERLAP", "30"))
 TOP_K = int(os.getenv("TOP_K", "4"))
-MIN_SIM = float(os.getenv("MIN_SIM", "0.54"))
+MIN_SIM = float(os.getenv("MIN_SIM", "0.626"))
 IMG_MIN_SIM = float(os.getenv("IMG_MIN_SIM", "0.68"))
 OCR = os.getenv("ENABLE_OCR", "1") != "0"
 if not (

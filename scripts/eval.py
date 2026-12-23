@@ -2,12 +2,41 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
+import guardrails
 from app import config as C
 from app import rag
 
 from .common import isolated, save, score_questions
+
+
+def review_flags(result):
+    """Triage for a reader, independent of the frozen benchmark labels."""
+    if not result["grounded"]:
+        return []
+    flags = []
+    source = " ".join(s["text"] for s in result["sources"])
+    answer = result["answer"]
+
+    def numbers(text):
+        return set(re.findall(r"(?<!\w)\d+(?:\.\d+)?", text))
+
+    if numbers(answer) - numbers(source):
+        flags.append("number absent from cited text")
+    if not result.get("quote") or result["quote"] not in source:
+        flags.append("missing or invalid quote")
+    seen = set()
+    for sentence in re.split(r"(?<=[.!?])\s+", answer.strip()):
+        normalized = guardrails.normalized(sentence)
+        if normalized in seen:
+            flags.append("repeated sentence")
+        seen.add(normalized)
+        terms = guardrails.concepts(sentence)
+        if terms and not terms & guardrails.concepts(source):
+            flags.append("sentence with no shared content words")
+    return sorted(set(flags))
 
 
 def judge(g, r):
@@ -22,6 +51,7 @@ def judge(g, r):
     gate = grounded != g["expect_refusal"]
     keywords = all(w.casefold() in answer for w in g["expect_words"])
     return {
+        "review_flags": review_flags(r),
         "grounded": grounded,
         "image": image,
         "gate_ok": gate,
@@ -46,8 +76,14 @@ def main():
     with isolated(args.pdf) as (meta, vectors):
         rows = []
         for g, score in zip(gold, score_questions(vectors, gold)):
-            result = rag.answer(meta["topicId"], g["q"])
-            row = dict(q=g["q"], top_score=round(score, 5), **judge(g, result))
+            debug = {}
+            result = rag.answer(meta["topicId"], g["q"], debug=debug)
+            row = dict(
+                q=g["q"],
+                support_score=debug.get("support_score"),
+                top_score=round(score, 5),
+                **judge(g, result),
+            )
             rows.append(row)
             print(
                 f"{len(rows):2} {score:.3f} {g['q'][:45]:45} {row['grounded']} {row['image']} {row['content_ok']}",
@@ -69,6 +105,7 @@ def main():
                 "image_threshold": C.IMG_MIN_SIM,
                 "k": C.TOP_K,
                 "metrics": metrics,
+                "flagged_answers": sum(bool(r["review_flags"]) for r in rows),
                 "rows": rows,
             },
             args.output,

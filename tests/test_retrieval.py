@@ -355,3 +355,12 @@ class RetrievalTests(unittest.TestCase):
         topic = self.upload(pdf(fact))["topicId"]
         self.reply = json.dumps({"quote": fact, "answer": fact})
         self.assertTrue(self.ask(topic, "What is prompt injection?")["grounded"])
+
+    def test_incidental_keyword_cannot_override_low_similarity(self):
+        text = "The library has a collection of paintings."
+        self.scores[text] = 0.15
+        topic = self.upload(pdf(text))["topicId"]
+        response = self.ask(topic, "What is the library budget?")
+        self.assert_refusal(response)
+        self.assertAlmostEqual(response["debug"]["support_score"], 0.195)
+        self.assertFalse(self.prompts)

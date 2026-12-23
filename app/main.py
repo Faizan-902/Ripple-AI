@@ -15,7 +15,7 @@ lock = Lock()
 
 
 class Question(BaseModel):
-    topicId: str
+    topicId: str | None = None
     question: str = Field(max_length=800)
     previousQuote: str = Field(default="", max_length=500)
 
@@ -35,7 +35,11 @@ def upload(file: UploadFile, ocr: bool = Form(False)):
 def chat(q: Question):
     if not q.question.strip():
         raise HTTPException(422, "Enter a question.")
-    debug = {"top_score": None, "retrieved_pages": []}
+    if not q.topicId or not re.fullmatch("[a-f0-9]{64}", q.topicId):
+        raise HTTPException(
+            404, "No active chapter. Upload a PDF before asking a question."
+        )
+    debug = {"top_score": None, "support_score": None, "retrieved_pages": []}
     result = t.answer(q.topicId, q.question.strip(), q.previousQuote, debug=debug)
     return {**result, "debug": debug}
 

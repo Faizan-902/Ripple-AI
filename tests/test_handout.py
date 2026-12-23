@@ -253,3 +253,70 @@ class HandoutTests(unittest.TestCase):
         passage = unrelated + " " + evidence
         self.assertEqual(rag.aligned_quote(unrelated, evidence, passage), evidence)
         self.assertEqual(rag.aligned_quote(evidence, evidence, passage), evidence)
+
+    def test_chat_without_a_resolvable_chapter_returns_404(self):
+        with patch.object(rag, "answer") as generate:
+            for fields in (
+                {},
+                {"topicId": None},
+                {"topicId": ""},
+                {"topicId": "invalid"},
+            ):
+                response = self.client.post(
+                    "/chat", json={**fields, "question": "Where is it?"}
+                )
+                self.assertEqual(response.status_code, 404)
+                self.assertIn("Upload", response.json()["detail"])
+            generate.assert_not_called()
+
+    def test_support_score_caps_keyword_bonus_per_passage(self):
+        scores = rag.support_score(
+            np.array([0.5, 0.5, 0.5, 0.5]), np.array([0, 1, 2, 99])
+        )
+        np.testing.assert_allclose(scores, [0.5, 0.545, 0.59, 0.59])
+
+    def test_precise_match_requires_a_statement_covering_all_terms(self):
+        query = "When does the observatory open?"
+        self.assertTrue(
+            rag.same_sentence_match(query, ["The observatory opens at midnight."])
+        )
+        for passage in [
+            query,
+            "The observatory closed. The gardens open soon.",
+            "Open for lunch.",
+        ]:
+            self.assertFalse(rag.same_sentence_match(query, [passage]))
+
+    def test_evaluation_flags_do_not_confuse_keyword_hits_with_support(self):
+        from scripts.eval import review_flags
+
+        fact = "The train leaves at 6 PM."
+        result = {
+            "grounded": True,
+            "answer": fact,
+            "quote": fact,
+            "sources": [{"text": fact}],
+        }
+        self.assertEqual(review_flags(result), [])
+        result["answer"] = (
+            "The train leaves at 8 PM. The train leaves at 8 PM. Dolphins swim."
+        )
+        self.assertCountEqual(
+            review_flags(result),
+            [
+                "number absent from cited text",
+                "repeated sentence",
+                "sentence with no shared content words",
+            ],
+        )
+
+    def test_comparison_uses_both_sides_of_a_source_statement(self):
+        question = "Compare copper and glass."
+        unrelated = {"text": "Glass has a smooth surface. Copper is a metal."}
+        fact = "Copper is conductive while glass is insulating."
+        passage = {"text": "Figure 2: " + fact}
+        self.assertIsNone(rag.comparison_evidence(question, [unrelated]))
+        self.assertEqual(
+            rag.comparison_evidence(question, [unrelated, passage]), (fact, passage)
+        )
+        self.assertIsNone(rag.comparison_evidence("What is glass?", [passage]))

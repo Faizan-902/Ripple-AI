@@ -99,3 +99,26 @@ class LiveTutorTests(unittest.TestCase):
         self.assertFalse(result["grounded"])
         self.assertFalse(result["sources"])
         self.assertIsNone(result["image"])
+
+    def test_comparison_is_grounded_in_an_unrelated_document(self):
+        from tests.test_retrieval import pdf
+
+        fact = "The northern trail is rocky while the southern trail is sandy."
+        response = self.client.post(
+            "/upload", files={"file": ("routes.pdf", pdf(fact))}
+        )
+        self.assertEqual(response.status_code, 200)
+        reply = self.client.post(
+            "/chat",
+            json={
+                "topicId": response.json()["topicId"],
+                "question": "Compare the northern trail and the southern trail.",
+            },
+        )
+        self.assertEqual(reply.status_code, 200)
+        result = reply.json()
+        self.assertTrue(result["grounded"], result)
+        for term in ("rocky", "sandy"):
+            self.assertIn(term, result["answer"].lower())
+        self.assertIn(result["quote"], fact)
+        self.assertIsNone(result["image"])
