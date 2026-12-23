@@ -181,7 +181,8 @@ async function ask(question){
   bottom();
   try{
     const r=await request('/chat',JSON.stringify({topicId:active.topicId,question,previousQuote:active.history.at(-2)?.result?.quote?.slice(0,500)||''}));
-    icon(add(row,'h4','Ripple'),'logo');
+    const labels={out_of_scope:'Outside this PDF',instruction_override:'Request declined',insufficient_evidence:'Insufficient evidence'};
+    icon(add(row,'h4',labels[r.reason]||'Ripple'),'logo');
     add(row,'div',r.answer).className='answer';
     if(r.image){row.className='illustrated';figure(row,r.image);}
     else if(r.grounded)add(row,'small','No matching diagram for this answer.');
