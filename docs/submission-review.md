@@ -11,7 +11,7 @@ Use the [README](../README.md) for installation and exact evaluation commands. T
 | Grounding | POST /chat checks topic coverage, injection attempts and verbatim evidence. Direct paired definitions and shared evidence improve comparison answers. Open the source under an answer to inspect the highlighted passage. |
 | Diagrams | GET /images/{topicId} lists the current document's figures. The [six records](../examples/diagrams/images.json) describe the supplied images. Build the illustrated copy for that demonstration. Each of the first six questions in the [illustrated evaluation](../reports/illustrated.json) selects a different matching supplement. |
 | Interface | Browser checks covered a new session, upload, disabled chat before indexing, diagram library, inline pictures, source expansion, refusals, OCR retry and a 375-pixel viewport. |
-| Evaluation | The [unaltered chapter](../reports/submission.json) and [illustrated copy](../reports/illustrated.json) have separate labels. The benchmark checks selected words, exact citations, decisions and figure IDs. Review complete answers as well. |
+| Evaluation | The [unaltered chapter](../reports/submission.json) and [illustrated copy](../reports/illustrated.json) have separate labels. The benchmark checks selected words, exact citations, decisions and figure IDs. Review complete answers and per-answer review flags as well. A keyword match alone cannot guarantee factual correctness. |
 
 ## Edge cases
 
@@ -21,7 +21,7 @@ Use the [README](../README.md) for installation and exact evaluation commands. T
 | Scan or no readable text | The first request returns 422 without saving an index. The user may explicitly retry English OCR. Unreadable documents still fail. |
 | Duplicate upload, restart | The same bytes and OCR mode reuse a topic. Vectors and metadata are read from disk. Re-upload once after an upgrade to regenerate older indexes. |
 | Concurrent uploads | Index writes are serialized in the local server. Distinct inputs have separate IDs and folders. |
-| Chat before upload | The UI disables chat. A missing well-formed ID returns 404. A malformed ID returns 400. |
+| Chat before upload | The UI disables chat. The chat endpoint returns 404 for absent, malformed or unknown chapter IDs. Malformed IDs on metadata GET routes return 400. |
 | Empty, whitespace or 5,000-character question | Validation returns 422. The limit is 800 characters. |
 | Unrelated or adversarial request | The cricket and instruction-override examples are rejected before generation with no image. The near-match speed-of-light case is refused after checking evidence. |
 | Generic question or competing figures | The generic sound definition has no diagram. The scoring gate allows a single best match and rejects weak caption overlap. |
