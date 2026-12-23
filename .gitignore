@@ -10,3 +10,6 @@ data/
 
 # Local textbooks and generated study copies
 *.[pP][dD][fF]
+
+# Full-resolution recording is hosted on GitHub Releases
+/video/*.mov

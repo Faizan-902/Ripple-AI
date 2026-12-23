@@ -60,6 +60,7 @@ The table identifies the image page. The text citation can be on a different pag
 | `scripts/` | Calibration and evaluation commands |
 | `tests/` | Offline checks, optional live checks and golden questions |
 | `reports/` | Calibration data and evaluation history |
+| [`video/`](video/) | Demo recording and download details |
 | `docs/` | API screenshot and submission checklist |
 | `examples/diagrams/` | Optional source PNGs and metadata |
 | `tessdata/` | English OCR model and license |
