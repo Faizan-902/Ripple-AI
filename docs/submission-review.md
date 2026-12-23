@@ -1,6 +1,6 @@
 # Submission checklist
 
-Use the [README](../README.md) for installation and exact evaluation commands. The [walkthrough](demo.mp4) runs for 2 minutes 20 seconds and the [API screenshot](api.png) shows the available routes.
+Use the [README](../README.md) for installation and exact evaluation commands. The [API screenshot](api.png) shows the available routes.
 
 ## Evidence for the two briefs
 
@@ -9,7 +9,7 @@ Use the [README](../README.md) for installation and exact evaluation commands. T
 | Ingestion | POST /upload validates PDF bytes and limits. Extraction reads columns, filters recurring margins and collapses overprinted captions. The original 14-page fixture yields 53 passages. |
 | Retrieval | The local model embeds batches of 16. Normalized NumPy vectors persist per topic. The query uses up to four unique passages. [Chunk-size experiment](../reports/chunk-sizes.json) and [threshold calibration](../reports/calibration-current.json) document the trade-offs. |
 | Grounding | POST /chat checks topic coverage, injection attempts and verbatim evidence. Direct paired definitions and shared evidence improve comparison answers. Open the source under an answer to inspect the highlighted passage. |
-| Diagrams | GET /images/{topicId} lists the current document's figures. The [six records](../examples/diagrams/images.json) describe the supplied images. Build the illustrated copy for that demonstration. Each of the first six questions in the [illustrated evaluation](../reports/illustrated.json) selects a different matching supplement. |
+| Diagrams | GET /images/{topicId} lists the current document's figures. The [six records](../examples/diagrams/images.json) describe the supplied images. Build the illustrated copy for that evaluation. Each of the first six questions in the [illustrated evaluation](../reports/illustrated.json) selects a different matching supplement. |
 | Interface | Browser checks covered a new session, upload, disabled chat before indexing, diagram library, inline pictures, source expansion, refusals, OCR retry and a 375-pixel viewport. |
 | Evaluation | The [unaltered chapter](../reports/submission.json) and [illustrated copy](../reports/illustrated.json) have separate labels. The benchmark checks selected words, exact citations, decisions and figure IDs. Review complete answers and per-answer review flags as well. A keyword match alone cannot guarantee factual correctness. |
 

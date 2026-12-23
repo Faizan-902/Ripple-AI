@@ -2,7 +2,7 @@
 
 Drop one text PDF anywhere in the window or use the file picker, ask a question and expand the source to see the matching textbook passage. Each fresh session starts empty. Upload your own file and try **What is this PDF about?** The same tab remembers only files you selected.
 
-[Watch the 2 min 20 s captioned demo](docs/demo.mp4) · [Golden questions](tests/golden.json) · [Original chapter](reports/submission.json) · [Illustrated chapter](reports/illustrated.json) · [Submission checklist](docs/submission-review.md)
+[Golden questions](tests/golden.json) · [Original chapter](reports/submission.json) · [Illustrated chapter](reports/illustrated.json) · [Submission checklist](docs/submission-review.md)
 
 ## Run locally
 
@@ -23,13 +23,13 @@ Open [Ripple](http://127.0.0.1:8765) or [interactive API docs](http://127.0.0.1:
 
 ## Which PDF should I upload?
 
-For the recorded demo, upload **Illustrated-chapter.pdf** from the local submission kit. The study copy has 20 pages including six supplementary diagram pages. For the textbook-only comparison, use the 14-page original. The app never automatically mixes the two sources. The original omits the instrument chart, so the tutor declines the question about the sitar and drum. The study copy cites page 18.
+For the illustrated evaluation, upload **Illustrated-chapter.pdf** from the local submission kit. The study copy has 20 pages including six supplementary diagram pages. For the textbook-only comparison, use the 14-page original. The app never automatically mixes the two sources. The original omits the instrument chart, so the tutor declines the question about the sitar and drum. The study copy cites page 18.
 
 The GitHub archive contains the builder and example diagrams. The textbook and generated PDF stay outside Git. Follow the instructions below if you have only the repository.
 
 ## Try the six supplied diagrams
 
-Start with any PDF. Ripple extracts text and figures directly from the upload. The [assignment folder](https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio?usp=drive_link) provides a 14-page chapter and six separate PNGs. To reproduce the demo, download Sound.pdf and run the following from the project root with the virtual environment active.
+Start with any PDF. Ripple extracts text and figures directly from the upload. The [assignment folder](https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio?usp=drive_link) provides a 14-page chapter and six separate PNGs. To build the illustrated chapter, download Sound.pdf and run the following from the project root with the virtual environment active.
 
 ```sh
 python -m scripts.illustrate /path/to/Sound.pdf examples/diagrams/images.json Illustrated-chapter.pdf
@@ -58,7 +58,7 @@ The table identifies the image page. The text citation can be on a different pag
 | `scripts/` | Calibration and evaluation commands |
 | `tests/` | Offline checks, optional live checks and golden questions |
 | `reports/` | Calibration data and evaluation history |
-| `docs/` | Captioned demo, API screenshot and submission checklist |
+| `docs/` | API screenshot and submission checklist |
 | `examples/diagrams/` | Optional source PNGs and metadata |
 | `tessdata/` | English OCR model and license |
 | `data/` | Local document indexes and crops, excluded from Git |
