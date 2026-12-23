@@ -1,5 +1,7 @@
 # Ripple AI Tutor
 
+**[▶ Demo Video](https://github.com/Faizan-902/Ripple-AI/releases/download/v1.2.0/Demo.Video.mov)** · 2 min 30 sec · MOV download (434 MiB)
+
 Drop one text PDF anywhere in the window or use the file picker, ask a question and expand the source to see the matching textbook passage. Each fresh session starts empty. Upload your own file and try **What is this PDF about?** The same tab remembers only files you selected.
 
 [Golden questions](tests/golden.json) · [Original chapter](reports/submission.json) · [Illustrated chapter](reports/illustrated.json) · [Submission checklist](docs/submission-review.md)
