@@ -7,3 +7,6 @@ data/
 .env
 .vercel
 .env*
+
+# Local textbooks and generated study copies
+*.[pP][dD][fF]
