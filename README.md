@@ -1,5 +1,11 @@
 # Ripple AI Tutor
 
+**[Open the live demo ↗](https://ripple-ai-tutor-beta.vercel.app/)**
+
+Upload a searchable PDF and ask a question. The browser demo processes files on your device, ranks passages by keyword overlap and shows captioned figures. It uses built-in browser AI when available and otherwise displays a cited excerpt. Refreshing clears the demo.
+
+For semantic retrieval, local Llama generation and scanned PDFs, run the full Python app below.
+
 Drop one text PDF anywhere in the window or use the file picker, ask a question and expand the source to see the matching textbook passage. Each fresh session starts empty. Upload your own file and try **What is this PDF about?** The same tab remembers only files you selected.
 
 ## Run locally
