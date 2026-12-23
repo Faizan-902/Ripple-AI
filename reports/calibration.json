@@ -1,0 +1,69 @@
+{
+  "topicId": "4e14874d33279668e047ca85f23a2faed321369327e65a7f2ec9d1f1d00e4ee2",
+  "model": "mxbai-embed-large",
+  "minimum_in": 0.617013692855835,
+  "maximum_out": 0.6091804504394531,
+  "suggested": 0.613097071647644,
+  "rows": [
+    {
+      "q": "How does a vibrating object produce sound?",
+      "scope": true,
+      "score": 0.82784
+    },
+    {
+      "q": "What is pitch?",
+      "scope": true,
+      "score": 0.61701
+    },
+    {
+      "q": "What is the audible range in humans?",
+      "scope": true,
+      "score": 0.82361
+    },
+    {
+      "q": "What is an echo?",
+      "scope": true,
+      "score": 0.69142
+    },
+    {
+      "q": "What is amplitude?",
+      "scope": true,
+      "score": 0.64639
+    },
+    {
+      "q": "What is ultrasound?",
+      "scope": true,
+      "score": 0.77728
+    },
+    {
+      "q": "Who won the cricket world cup?",
+      "scope": false,
+      "score": 0.34415
+    },
+    {
+      "q": "What is the capital of Italy?",
+      "scope": false,
+      "score": 0.37932
+    },
+    {
+      "q": "How does photosynthesis work?",
+      "scope": false,
+      "score": 0.53529
+    },
+    {
+      "q": "Who invented electricity?",
+      "scope": false,
+      "score": 0.60918
+    },
+    {
+      "q": "How do volcanoes form?",
+      "scope": false,
+      "score": 0.6032
+    },
+    {
+      "q": "What is the largest planet?",
+      "scope": false,
+      "score": 0.45849
+    }
+  ]
+}
