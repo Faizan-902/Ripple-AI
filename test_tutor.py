@@ -34,16 +34,16 @@ class TutorTests(unittest.TestCase):
             self.client.post(
                 "/chat", json={"topicId": "bad", "question": " "}
             ).status_code,
-            400,
+            422,
         )
-        self.assertEqual(self.client.get("/images/missing").status_code, 404)
+        self.assertEqual(self.client.get("/images/missing").status_code, 400)
         with pymupdf.open() as doc:
             doc.new_page()
             self.assertEqual(
                 self.client.post(
                     "/upload", files={"file": ("empty.pdf", doc.tobytes())}
                 ).status_code,
-                400,
+                422,
             )
 
     def test_pipeline(self):

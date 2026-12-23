@@ -188,7 +188,7 @@ async function ask(question){
     else if(r.grounded)add(row,'small','No matching diagram for this answer.');
     for(const s of r.sources){
       const details=add(row,'details','');
-      add(details,'summary','Source · Page '+s.page+(s.ocr?' · OCR':''));
+      add(details,'summary','Source · Page '+s.page+(s.section?' · '+s.section:'')+(s.ocr?' · OCR':''));
       const i=s.text.toLowerCase().indexOf(r.quote.toLowerCase());
       details.append(s.text.slice(0,i));
       add(details,'mark',s.text.slice(i,i+r.quote.length));
