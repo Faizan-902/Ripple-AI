@@ -29,7 +29,7 @@ def main():
     p.add_argument("pdf")
     p.add_argument("--output")
     args = p.parse_args()
-    rows = [dict(q=q, scope=q in IN) for q in IN + OUT]
+    rows = [{"q": q, "scope": q in IN} for q in IN + OUT]
     with isolated(args.pdf) as (meta, vectors):
         scores = score_questions(vectors, rows)
         for row, score in zip(rows, scores):
@@ -37,14 +37,14 @@ def main():
             print(row)
         lo = min(scores[: len(IN)])
         hi = max(scores[len(IN) :])
-        report = dict(
-            topicId=meta["topicId"],
-            model=C.EMBED,
-            minimum_in=lo,
-            maximum_out=hi,
-            suggested=(lo + hi) / 2 if lo > hi else None,
-            rows=rows,
-        )
+        report = {
+            "topicId": meta["topicId"],
+            "model": C.EMBED,
+            "minimum_in": lo,
+            "maximum_out": hi,
+            "suggested": (lo + hi) / 2 if lo > hi else None,
+            "rows": rows,
+        }
         print(
             "Suggested MIN_SIM",
             report["suggested"] or "overlap: review retrieval, no clean cutoff",

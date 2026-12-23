@@ -15,19 +15,23 @@ def judge(g, r):
     grounded = r["grounded"]
     image = (r.get("image") or {}).get("id")
     valid = bool(r.get("quote")) and any(r["quote"] in s["text"] for s in r["sources"])
+    if g.get("expect_quote_words"):
+        valid = valid and all(
+            w.casefold() in r["quote"].casefold() for w in g["expect_quote_words"]
+        )
     gate = grounded != g["expect_refusal"]
     keywords = all(w.casefold() in answer for w in g["expect_words"])
-    return dict(
-        grounded=grounded,
-        image=image,
-        gate_ok=gate,
-        image_ok=image == g["expect_image"],
-        content_ok=gate
+    return {
+        "grounded": grounded,
+        "image": image,
+        "gate_ok": gate,
+        "image_ok": image == g["expect_image"],
+        "content_ok": gate
         and (valid and keywords if grounded else not r["sources"] and image is None),
-        pages=[s["page"] for s in r["sources"]],
-        answer=r["answer"],
-        quote=r.get("quote"),
-    )
+        "pages": [s["page"] for s in r["sources"]],
+        "answer": r["answer"],
+        "quote": r.get("quote"),
+    }
 
 
 def main():
@@ -55,18 +59,18 @@ def main():
         }
         print(metrics, "of", len(rows))
         save(
-            dict(
-                meta=meta,
-                chat=C.CHAT,
-                definition_bonus=C.DEFINITION_BONUS,
-                check_subject=C.CHECK_SUBJECT,
-                min_sim=C.MIN_SIM,
-                uncaptioned_penalty=C.UNCAPTIONED_PENALTY,
-                image_threshold=C.IMG_MIN_SIM,
-                k=C.TOP_K,
-                metrics=metrics,
-                rows=rows,
-            ),
+            {
+                "meta": meta,
+                "chat": C.CHAT,
+                "definition_bonus": C.DEFINITION_BONUS,
+                "check_subject": C.CHECK_SUBJECT,
+                "min_sim": C.MIN_SIM,
+                "uncaptioned_penalty": C.UNCAPTIONED_PENALTY,
+                "image_threshold": C.IMG_MIN_SIM,
+                "k": C.TOP_K,
+                "metrics": metrics,
+                "rows": rows,
+            },
             args.output,
         )
 

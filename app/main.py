@@ -2,7 +2,7 @@ import json
 import re
 from threading import Lock
 
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -21,14 +21,14 @@ class Question(BaseModel):
 
 
 @app.post("/upload")
-def upload(file: UploadFile):
+def upload(file: UploadFile, ocr: bool = Form(False)):
     raw = file.file.read(20 * 1024 * 1024 + 1)
     if len(raw) > 20 * 1024 * 1024:
         raise HTTPException(413, "Choose a PDF under 20 MB.")
     if not raw.lstrip().startswith(b"%PDF-"):
         raise HTTPException(400, "Choose a valid PDF.")
     with lock:
-        return t.index(raw)
+        return t.index(raw, ocr=ocr)
 
 
 @app.post("/chat")
@@ -56,6 +56,7 @@ def crop(topicId: str, filename: str):
     if (
         not re.fullmatch(r"figure-[0-9]+\.png", filename)
         or not (folder / filename).is_file()
+        or not any(i["filename"] == filename for i in figures.catalog(folder))
     ):
         raise HTTPException(404, "Figure unavailable")
     return FileResponse(folder / filename, media_type="image/png")

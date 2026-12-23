@@ -1,4 +1,5 @@
 """Opt-in integration checks using local Ollama and an isolated PDF index."""
+
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -27,13 +28,17 @@ class LiveTutorTests(unittest.TestCase):
             page.draw_rect((60, 120, 260, 230), color=(0, 0, 0), width=3)
             page.insert_text((100, 180), "Room 42")
             page.insert_text((60, 250), "Figure 1: Atlas workshop location in Room 42")
-            response = cls.client.post("/upload", files={"file": ("atlas.pdf", doc.tobytes())})
+            response = cls.client.post(
+                "/upload", files={"file": ("atlas.pdf", doc.tobytes())}
+            )
         if response.status_code != 200:
             raise RuntimeError(response.text)
         cls.topic = response.json()["topicId"]
 
     def ask(self, question):
-        res = self.client.post("/chat", json={"topicId": self.topic, "question": question})
+        res = self.client.post(
+            "/chat", json={"topicId": self.topic, "question": question}
+        )
         self.assertEqual(res.status_code, 200, res.text)
         result = res.json()
         print(f"\n  Q: {question}\n  A: {result['answer']}", flush=True)
@@ -54,17 +59,28 @@ class LiveTutorTests(unittest.TestCase):
     def test_instrument_answer_depends_on_uploaded_evidence(self):
         question = "Which part of a sitar or drum vibrates?"
         for text, supported in [
-            ("Consider how a drum vibrates. Discuss the parts of musical instruments.", False),
-            ("In a sitar the strings vibrate, while in a drum the stretched membrane "
-             "vibrates. These vibrations produce sound.", True),
+            (
+                "Consider how a drum vibrates. Discuss the parts of musical instruments.",
+                False,
+            ),
+            (
+                (
+                    "In a sitar the strings vibrate, while in a drum the stretched membrane "
+                    "vibrates. These vibrations produce sound."
+                ),
+                True,
+            ),
         ]:
             with self.subTest(supported=supported), pymupdf.open() as doc:
                 page = doc.new_page()
                 page.insert_textbox((32, 32, 560, 790), text, fontsize=10)
-                upload = self.client.post("/upload", files={"file": ("music.pdf", doc.tobytes())})
+                upload = self.client.post(
+                    "/upload", files={"file": ("music.pdf", doc.tobytes())}
+                )
                 self.assertEqual(upload.status_code, 200)
                 response = self.client.post(
-                    "/chat", json={"topicId": upload.json()["topicId"], "question": question}
+                    "/chat",
+                    json={"topicId": upload.json()["topicId"], "question": question},
                 )
                 self.assertEqual(response.status_code, 200)
                 result = response.json()

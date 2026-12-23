@@ -148,11 +148,12 @@ function receive(files){
   if(!file.size||file.size>20*1024*1024)return lock(false,'Choose a nonempty PDF up to 20 MB.',true);
   upload(file);
 }
-async function upload(file){
+async function upload(file,ocr=false){
   if(busy)return;
 
   const data=new FormData();
   data.append('file',file);
+  if(ocr)data.append('ocr','true');
   lock(true,'Indexing text and figures in '+file.name+'…');
   try{
     const c=await request('/upload',data);
@@ -165,7 +166,14 @@ async function upload(file){
     select(c);
     lock(false,file.name+' is ready · '+c.pages+(c.pages===1?' page':' pages')+' · '+c.chunks+(c.chunks===1?' passage':' passages')+' · '+c.images+' figures'+(c.ocrPages?' · Scanned text recognized':'')+(existing?' · Reused existing index':''));
     if(file&&!mobile())input.focus({preventScroll:true});
-  }catch(e){report(e);}
+  }catch(e){
+    report(e);
+    if(!ocr && e.message.startsWith('No readable text') && !queued){
+      const retry=add($('#status'),'button','Read scan with English OCR');
+      retry.type='button';
+      retry.onclick=()=>upload(file,true);
+    }
+  }
 }
 async function ask(question){
   question=question.trim();
@@ -300,7 +308,7 @@ $('#menu').onclick=$('#details').onclick=()=>{
 };
 $('#help').onclick=()=>{
  modal('Using Ripple');
- for(const line of ['Choose a chapter from the book menu or drop a PDF anywhere. English image-only pages use local text recognition.','Press Enter to ask and Shift + Enter for a new line. Follow-ups can use the previous cited passage.','Open a source to check the highlighted text. Matching diagrams appear when available.','New chat clears the current conversation. Reloading clears chats but keeps the chapter list in this tab. Indexed text stays on this computer.'])add(content,'p',line);
+ for(const line of ['Choose a chapter from the book menu or drop a PDF anywhere. For image-only PDFs, retry with English OCR when prompted.','Press Enter to ask and Shift + Enter for a new line. Follow-ups can use the previous cited passage.','Open a source to check the highlighted text. Matching diagrams appear when available.','New chat clears the current conversation. Reloading clears chats but keeps the chapter list in this tab. Indexed text stays on this computer.'])add(content,'p',line);
 };
 for(const [id,key] of [['theme','dark'],['expand','focus']]){
  $('#'+id).onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle(key));

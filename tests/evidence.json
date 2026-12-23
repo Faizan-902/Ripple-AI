@@ -1,0 +1,62 @@
+[
+  {
+    "question": "How is sound produced by a school bell?",
+    "evidence": "Sound is produced by vibrating objects"
+  },
+  {
+    "question": "What happens when you pluck a stretched rubber band?",
+    "evidence": "A stretched rubber band when plucked vibrates and produces sound"
+  },
+  {
+    "question": "How do we produce voice?",
+    "evidence": "The sound of the human voice is produced due to vibrations in the vocal cords"
+  },
+  {
+    "question": "What are compression and rarefaction?",
+    "evidence": "Compression is the region of high pressure and rarefaction is the region of low pressure"
+  },
+  {
+    "question": "What is an echo and when do we hear it?",
+    "evidence": "the time interval between the original sound and the reflected one must be at least 0.1 s"
+  },
+  {
+    "question": "What is sound?",
+    "evidence": "Sound is a form of energy which produces a sensation of hearing in our ears"
+  },
+  {
+    "question": "What is a stethoscope?",
+    "evidence": "Stethoscope is a medical instrument used for listening to sounds produced within the body, mainly in the heart or lungs"
+  },
+  {
+    "question": "How is pitch related to frequency?",
+    "evidence": "The faster the vibration of the source, the higher is the frequency and the higher is the pitch, as shown in Fig. 11.7"
+  },
+  {
+    "question": "What is the difference between a soft and a loud sound?",
+    "evidence": "Soft sound has small amplitude and louder sound has large amplitude"
+  },
+  {
+    "question": "How does a vibrating tuning fork produce sound?",
+    "evidence": "we have produced sound by striking the tuning fork"
+  },
+  {
+    "question": "What is a longitudinal wave in a slinky?",
+    "evidence": "In these waves the individual particles of the medium move in a direction parallel to the direction of propagation of the disturbance"
+  },
+  {
+    "question": "What is the unit of frequency?",
+    "evidence": "Its SI unit is hertz (symbol, Hz)"
+  },
+  {
+    "question": "What is reverberation?",
+    "evidence": "The repeated reflection that results in this persistence of sound is called reverberation"
+  },
+  {
+    "question": "What is the speed of sound in air at 0 degrees Celsius?",
+    "evidence": "the speed of sound in air is 331 m s–1 at 0 ºC"
+  },
+  {
+    "question": "How is ultrasound used to detect cracks in metal blocks?",
+    "evidence": "the ultrasound gets reflected back indicating the presence of the flaw or defect"
+  }
+]

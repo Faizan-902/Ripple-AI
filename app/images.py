@@ -12,11 +12,38 @@ from . import config as C
 
 CAP = re.compile(
     r"^(?:fig(?:ure)?|diagram|chart|illustration|plate|photo|image)\.?\s*(?:[\d.]+[a-z]?\s*)?[:\-–—]",
-    re.I,
+    re.IGNORECASE,
 )
-STOP = set(
-    "what where when which this that about from does with have show figure diagram image explain how why are the and for page can you pdf please picture".split()
-)
+STOP = {
+    "what",
+    "where",
+    "when",
+    "which",
+    "this",
+    "that",
+    "about",
+    "from",
+    "does",
+    "with",
+    "have",
+    "show",
+    "figure",
+    "diagram",
+    "image",
+    "explain",
+    "how",
+    "why",
+    "are",
+    "the",
+    "and",
+    "for",
+    "page",
+    "can",
+    "you",
+    "pdf",
+    "please",
+    "picture",
+}
 
 
 def terms(text):
@@ -75,6 +102,47 @@ def regions(page, blocks, images, repeated):
         yield r, caption, context
 
 
+def looks_like_qr(pix):
+    """Check for three QR finder squares without decoding their contents."""
+    if not 0.8 <= pix.width / pix.height <= 1.2 or min(pix.width, pix.height) < 48:
+        return False
+    pixels = np.frombuffer(pix.samples, dtype=np.uint8).reshape(
+        pix.height, pix.width, pix.n
+    )
+    dark = pixels[:, :, 0] < 100
+    rows, cols = np.where(dark)
+    if not len(rows):
+        return False
+
+    # Find horizontally and vertically symmetric 1:1:3:1:1 runs.
+    def centers(line):
+        edges = np.flatnonzero(np.diff(np.r_[False, line, False]))
+        for i in range(0, len(edges) - 5, 2):
+            widths = np.diff(edges[i : i + 6])
+            unit = widths.sum() / 7
+            if unit >= 1.5 and np.allclose(widths / unit, [1, 1, 3, 1, 1], atol=0.5):
+                yield (edges[i + 2] + edges[i + 3]) // 2, unit
+
+    top, left, right = rows.min(), cols.min(), cols.max()
+    size = right - left
+    corners = set()
+    for y in range(top, min(pix.height, top + size + 1), max(1, size // 60)):
+        for x, unit in centers(dark[y]):
+            if (
+                min(x - left, right - x) > size * 0.22
+                or min(y - top, abs(top + size - y)) > size * 0.22
+            ):
+                continue
+            if any(
+                abs(c - y) <= unit and abs(u - unit) <= unit * 0.35
+                for c, u in centers(dark[:, x])
+            ):
+                corners.add((x - left > size / 2, y - top > size / 2))
+                if len(corners) >= 3:
+                    return True
+    return False
+
+
 def extract(raw, folder, embed):
     items = []
     seen = set()
@@ -104,20 +172,39 @@ def extract(raw, folder, embed):
                 if digest in seen:
                     continue
                 seen.add(digest)
-                name = f"figure-{len(items) + 1}"
+                # Reserve the ordinal so filtering a QR does not renumber later figures.
+                if not caption and looks_like_qr(pix):
+                    continue
+                name = f"figure-{len(seen)}"
+                # A single-illustration page may carry a separate keyword legend.
+                tags = ""
+                if len(images[page.number]) == 1:
+                    tags = next(
+                        (
+                            s.partition(":")[2]
+                            for _, s in blocks
+                            if s.lower().startswith("keywords:")
+                        ),
+                        "",
+                    )
+                    if tags:
+                        caption = caption or next(
+                            (s for _, s in blocks if CAP.match(s)), ""
+                        )
+                        context = " ".join(s for _, s in blocks if s != caption)[:450]
                 pix.save(str(folder / (name + ".png")))
-                title = caption[:120] or f"Figure {len(items) + 1}"
+                title = caption[:120] or f"Figure {len(seen)}"
                 desc = (caption + " " + context).strip() or title
                 items.append(
-                    dict(
-                        id=name,
-                        filename=name + ".png",
-                        page=page.number + 1,
-                        title=title,
-                        description=desc,
-                        keywords=sorted(terms(caption or context)),
-                        url=f"/images/{folder.name}/{name}.png",
-                    )
+                    {
+                        "id": name,
+                        "filename": name + ".png",
+                        "page": page.number + 1,
+                        "title": title,
+                        "description": desc,
+                        "keywords": sorted(terms(caption or context) | terms(tags)),
+                        "url": f"/images/{folder.name}/{name}.png",
+                    }
                 )
     if items:
         vectors = embed([(i["title"] + " " + i["description"])[:700] for i in items])

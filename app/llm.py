@@ -67,5 +67,5 @@ def chat(messages, model, call=ollama):
         messages=messages,
         stream=False,
         format="json",
-        options=dict(temperature=0, num_predict=350),
+        options={"temperature": 0, "num_predict": 350},
     )

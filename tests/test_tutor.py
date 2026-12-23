@@ -1,10 +1,12 @@
 import unittest
-from unittest.mock import patch
-from tempfile import TemporaryDirectory
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 import numpy as np
 import pymupdf
 from fastapi.testclient import TestClient
+
 import tutor as t
 from main import app
 
@@ -106,7 +108,18 @@ class TutorTests(unittest.TestCase):
                 target.rect,
                 stream=page.get_pixmap(matrix=pymupdf.Matrix(2, 2)).tobytes(),
             )
-            _, chunks = t.chunks_from(scan.tobytes(), False)
+            raw = scan.tobytes()
+            files = {"file": ("scan.pdf", raw)}
+            self.assertEqual(self.client.post("/upload", files=files).status_code, 422)
+            self.assertFalse(list(t.STORE.iterdir()))
+            with patch.object(t, "embed", lambda texts: np.ones((len(texts), 1))):
+                res = self.client.post("/upload", files=files, data={"ocr": "true"})
+                self.assertEqual(res.status_code, 200)
+                self.assertEqual(res.json()["ocrPages"], 1)
+                self.assertEqual(
+                    self.client.post("/upload", files=files).status_code, 422
+                )
+            _, chunks = t.chunks_from(raw, False)
             self.assertTrue(chunks[0]["ocr"])
             self.assertIn("Room 42", chunks[0]["text"])
 

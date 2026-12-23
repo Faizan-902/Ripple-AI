@@ -29,14 +29,81 @@ def blocked(text):
     )
 
 
-FILLER = set(
-    """what where when which there here these those they them their does have from
-about with that this explain describe please tell give show list define more details
-including include role using occurs occur takes place work works happen happens
-chapter document uploaded according based text book passage pages page answer
-question following information example examples simple words summarize both
-between compare difference also into known called elaborate summarize summarise understand definition meaning describe detailed examples""".split()
-)
+FILLER = {
+    "what",
+    "where",
+    "when",
+    "which",
+    "there",
+    "here",
+    "these",
+    "those",
+    "they",
+    "them",
+    "their",
+    "does",
+    "have",
+    "from",
+    "about",
+    "with",
+    "that",
+    "this",
+    "explain",
+    "describe",
+    "please",
+    "tell",
+    "give",
+    "show",
+    "list",
+    "define",
+    "more",
+    "details",
+    "including",
+    "include",
+    "role",
+    "using",
+    "occurs",
+    "occur",
+    "takes",
+    "place",
+    "work",
+    "works",
+    "happen",
+    "happens",
+    "chapter",
+    "document",
+    "uploaded",
+    "according",
+    "based",
+    "text",
+    "book",
+    "passage",
+    "pages",
+    "page",
+    "answer",
+    "question",
+    "following",
+    "information",
+    "example",
+    "examples",
+    "simple",
+    "words",
+    "summarize",
+    "both",
+    "between",
+    "compare",
+    "difference",
+    "also",
+    "into",
+    "known",
+    "called",
+    "elaborate",
+    "summarise",
+    "understand",
+    "definition",
+    "meaning",
+    "detailed",
+}
 
 
 def concepts(text):
@@ -53,7 +120,7 @@ def missing_subject(question, passages):
     if not subjects:
         return False
     found = concepts(" ".join(passages))
-    for part in re.split(r"\b(?:and|versus|vs)\b", question, flags=re.I):
+    for part in re.split(r"\b(?:and|versus|vs)\b", question, flags=re.IGNORECASE):
         names = concepts(part)
         if (
             names
@@ -64,12 +131,16 @@ def missing_subject(question, passages):
     return len(subjects) >= 2 and len(subjects & found) * 3 < len(subjects)
 
 
-def missing_alternative(question, passages):
+def alternatives(question):
     # Compare paired subjects, not possible answers ("is it hot or cold?").
-    pairs = re.findall(
+    return re.findall(
         r"\b(?:of|in|for|from|on) (?:an? |the )?(\w+) or (?:an? |the )?(\w+)\b",
         normalized(question),
     )
+
+
+def missing_alternative(question, passages):
+    pairs = alternatives(question)
     if not pairs:
         return False
     available = concepts(" ".join(passages))
